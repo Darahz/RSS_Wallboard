@@ -100,6 +100,7 @@ By default the app runs with `debug=True` on `0.0.0.0:5000`. To change the port,
 - pip install errors: ensure you’re inside the virtual environment and using the fixed `requirements.txt` included here.
 - Images don’t detect faces: ensure the image loads from the same origin. The app attempts to use the image proxy automatically for remote images.
 - Face detection overlay says files missing: verify the files are present under `static/vendor/face-api/` (see link above).
+- Empty database: A brand-new or empty `rss.db` is supported. The app now initializes tables automatically and shows a friendly empty state until you add feeds on the Manage page.
 
 ## Development tips
 
