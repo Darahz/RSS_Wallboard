@@ -1,0 +1,292 @@
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+body { overflow-y: auto !important; }
+</style>
+<div class="management-page">
+<div class="top-nav">
+<div><strong>⚙️ Manage Feeds</strong></div>
+<div><a href="/">🏠 Home</a></div>
+</div>
+<div class="container">
+        <h2 class="mb-4">Privacy & Face Detection</h2>
+        <div class="alert alert-secondary" role="alert">
+            <strong>Heads up:</strong> This app can optionally run on-device face detection to center the zoom on faces in images.
+            No photos are uploaded to a server for this feature. It runs locally in your browser using a small model.
+            If you prefer not to use it, you can turn it off below. The slideshow will still work with a randomized zoom.
+        </div>
+        <form id="faceDetectForm" class="mb-5">
+            <div class="form-check form-switch">
+                <input class="form-check-input" type="checkbox" role="switch" id="faceDetectSwitch" name="enabled" {{ 'checked' if face_detection_enabled else '' }}>
+                <label class="form-check-label" for="faceDetectSwitch">Enable face-based zoom focus</label>
+            </div>
+        </form>
+
+        <h2 class="mb-4">Add New RSS Feed</h2>
+        
+        <div class="alert alert-info mb-4">
+            <strong>💡 How to use field mapping:</strong>
+            <ul class="mb-0 mt-2">
+                <li>Leave fields blank to use RSS defaults (title, published, description, etc.)</li>
+                <li>Use dot notation for nested fields: <code>media_content[0].url</code></li>
+                <li>Common examples:
+                    <ul>
+                        <li>Image: <code>enclosures[0].href</code> or <code>media_content[0].url</code></li>
+                        <li>Date: <code>published</code> or <code>updated</code> or <code>pubDate</code></li>
+                        <li>Description: <code>summary</code> or <code>description</code> or <code>content[0].value</code></li>
+                    </ul>
+                </li>
+            </ul>
+        </div>
+        
+        <form method="POST" class="mb-5">
+
+            <div class="mb-3">
+                <label for="name" class="form-label">Feed Name *</label>
+                <input type="text" class="form-control" id="name" name="name" required placeholder="e.g., BBC News">
+            </div>
+            <div class="mb-3">
+                <label for="url" class="form-label">RSS Feed URL *</label>
+                <input type="url" class="form-control" id="url" name="url" required placeholder="https://example.com/rss">
+            </div>
+            
+            <h5 class="mt-4 mb-3">Field Mapping (Optional)</h5>
+            
+            <div class="mb-3">
+                <label for="title_path" class="form-label">Title Field Path</label>
+                <input type="text" class="form-control" id="title_path" name="title_path" placeholder="title">
+                <small class="form-text text-muted">Leave blank to auto-detect title field</small>
+            </div>
+            <div class="mb-3">
+                <label for="date_path" class="form-label">Date Field Path</label>
+                <input type="text" class="form-control" id="date_path" name="date_path" placeholder="published">
+                <small class="form-text text-muted">Leave blank to auto-detect date field (published/updated)</small>
+            </div>
+            <div class="mb-3">
+                <label for="image_path" class="form-label">Image Field Path</label>
+                <input type="text" class="form-control" id="image_path" name="image_path" placeholder="media_content[0].url">
+                <small class="form-text text-muted">Leave blank to auto-detect image from media_content or enclosures</small>
+            </div>
+            <div class="mb-3">
+                <label for="description_path" class="form-label">Description Field Path</label>
+                <input type="text" class="form-control" id="description_path" name="description_path" placeholder="summary">
+                <small class="form-text text-muted">Leave blank to auto-detect description/summary field</small>
+            </div>
+            <button type="submit" class="btn btn-primary">Add Feed</button>
+        </form>
+
+        <h2 class="mb-4">Manage Feeds</h2>
+        {% if feeds %}
+        <div class="table-responsive">
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>URL</th>
+                        <th>Custom Mapping</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for feed in feeds %}
+                    <tr id="feed-{{ feed[0] }}">
+                        <td><strong>{{ feed[1] }}</strong></td>
+                        <td><small>{{ feed[2][:50] }}{{ '...' if feed[2]|length > 50 else '' }}</small></td>
+                        <td>
+                            <small>
+                                {% if feed[3] or feed[4] or feed[5] or feed[6] %}
+                                    {% if feed[3] %}<span class="badge bg-secondary">Title</span> {% endif %}
+                                    {% if feed[4] %}<span class="badge bg-secondary">Date</span> {% endif %}
+                                    {% if feed[5] %}<span class="badge bg-secondary">Image</span> {% endif %}
+                                    {% if feed[6] %}<span class="badge bg-secondary">Desc</span> {% endif %}
+                                {% else %}
+                                    <span class="text-muted">Auto-detect</span>
+                                {% endif %}
+                            </small>
+                        </td>
+                        <td>
+                            <span class="badge {{ 'bg-success' if feed[7] else 'bg-secondary' }}">
+                                {{ "Active" if feed[7] else "Inactive" }}
+                            </span>
+                        </td>
+                        <td>
+                            <button onclick="toggleFeed({{feed[0] }}, this)" 
+                                    class="btn btn-sm {{ 'btn-warning' if feed[7] else 'btn-success' }}">
+                                {{ "Deactivate" if feed[7] else "Activate" }}
+                            </button>
+                            <button onclick="deleteFeed({{ feed[0] }})" 
+                                    class="btn btn-sm btn-danger">
+                                Delete
+                            </button>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="alert alert-warning">
+            No feeds added yet. Add your first RSS feed using the form above!
+        </div>
+        {% endif %}
+        
+        <h2 class="mb-4 mt-5">🚫 Blacklist Words</h2>
+        <p class="text-muted">Hide articles containing specific words in their title or description.</p>
+        
+        <form id="blacklistForm" class="mb-4">
+            <div class="row">
+                <div class="col-md-8">
+                    <input type="text" class="form-control" id="blacklistWord" name="word" 
+                           placeholder="Enter word or phrase to blacklist..." required>
+                </div>
+                <div class="col-md-4">
+                    <button type="submit" class="btn btn-danger w-100">Add to Blacklist</button>
+                </div>
+            </div>
+        </form>
+        
+        {% if blacklist_words %}
+        <div class="row">
+            {% for word in blacklist_words %}
+            <div class="col-md-3 mb-2" id="blacklist-{{ word[0] }}">
+                <div class="alert alert-dark d-flex justify-content-between align-items-center mb-0">
+                    <span>{{ word[1] }}</span>
+                    <button onclick="deleteBlacklist({{ word[0] }})" 
+                            class="btn btn-sm btn-outline-danger" style="padding: 0.1rem 0.5rem;">×</button>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="alert alert-info">
+            No blacklisted words yet. Add words above to hide articles containing them.
+        </div>
+        {% endif %}
+        
+        <h2 class="mb-4 mt-5">📁 Blacklist Categories</h2>
+        <p class="text-muted">Hide articles from specific RSS categories (e.g., "Sport", "Politics", "Entertainment").</p>
+        
+        <form id="categoryBlacklistForm" class="mb-4">
+            <div class="row">
+                <div class="col-md-8">
+                    <input type="text" class="form-control" id="blacklistCategory" name="category" 
+                           placeholder="Enter category to blacklist..." required>
+                </div>
+                <div class="col-md-4">
+                    <button type="submit" class="btn btn-danger w-100">Add to Category Blacklist</button>
+                </div>
+            </div>
+        </form>
+        
+        {% if category_blacklist %}
+        <div class="row">
+            {% for category in category_blacklist %}
+            <div class="col-md-3 mb-2" id="category-blacklist-{{ category[0] }}">
+                <div class="alert alert-warning d-flex justify-content-between align-items-center mb-0">
+                    <span>{{ category[1] }}</span>
+                    <button onclick="deleteCategoryBlacklist({{ category[0] }})" 
+                            class="btn btn-sm btn-outline-danger" style="padding: 0.1rem 0.5rem;">×</button>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="alert alert-info">
+            No blacklisted categories yet. Add categories above to hide articles from them.
+        </div>
+        {% endif %}
+    </div>
+</div>
+</div>
+
+<script>
+// Face detection setting toggle
+document.getElementById('faceDetectSwitch').addEventListener('change', function() {
+    const formData = new FormData();
+    if (this.checked) formData.append('enabled', 'on');
+    fetch('/settings/face-detection', { method: 'POST', body: formData }).then(() => {
+        // Optional feedback
+        const label = document.querySelector('label[for="faceDetectSwitch"]').parentElement;
+        label.classList.add('opacity-75');
+        setTimeout(() => label.classList.remove('opacity-75'), 300);
+    });
+});
+function toggleFeed(feedId, button) {
+    fetch(`/toggle/${feedId}`).then(() => {
+        const statusCell = button.closest('tr').querySelector('td:nth-child(4)');
+        const statusBadge = statusCell.querySelector('.badge');
+        
+        if (button.textContent.trim() === 'Activate') {
+            button.textContent = 'Deactivate';
+            button.classList.remove('btn-success');
+            button.classList.add('btn-warning');
+            statusBadge.textContent = 'Active';
+            statusBadge.classList.remove('bg-secondary');
+            statusBadge.classList.add('bg-success');
+        } else {
+            button.textContent = 'Activate';
+            button.classList.remove('btn-warning');
+            button.classList.add('btn-success');
+            statusBadge.textContent = 'Inactive';
+            statusBadge.classList.remove('bg-success');
+            statusBadge.classList.add('bg-secondary');
+        }
+    });
+}
+
+function deleteFeed(feedId) {
+    if (confirm('Are you sure you want to delete this feed?')) {
+        fetch(`/delete/${feedId}`).then(() => {
+            const row = document.getElementById(`feed-${feedId}`);
+            row.style.opacity = '0';
+            row.style.transition = 'opacity 0.3s';
+            setTimeout(() => row.remove(), 300);
+        });
+    }
+}
+
+// Blacklist functions
+document.getElementById('blacklistForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const formData = new FormData(this);
+    fetch('/blacklist/add', {
+        method: 'POST',
+        body: formData
+    }).then(() => {
+        location.reload();
+    });
+});
+
+function deleteBlacklist(wordId) {
+    fetch(`/blacklist/delete/${wordId}`).then(() => {
+        const elem = document.getElementById(`blacklist-${wordId}`);
+        elem.style.opacity = '0';
+        elem.style.transition = 'opacity 0.3s';
+        setTimeout(() => elem.remove(), 300);
+    });
+}
+
+// Category blacklist functions
+document.getElementById('categoryBlacklistForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const formData = new FormData(this);
+    fetch('/category-blacklist/add', {
+        method: 'POST',
+        body: formData
+    }).then(() => {
+        location.reload();
+    });
+});
+
+function deleteCategoryBlacklist(categoryId) {
+    fetch(`/category-blacklist/delete/${categoryId}`).then(() => {
+        const elem = document.getElementById(`category-blacklist-${categoryId}`);
+        elem.style.opacity = '0';
+        elem.style.transition = 'opacity 0.3s';
+        setTimeout(() => elem.remove(), 300);
+    });
+}
+</script>
+{% endblock %}

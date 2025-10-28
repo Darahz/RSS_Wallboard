@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720" role="img" aria-labelledby="title desc">
+  <title id="title">No image available</title>
+  <desc id="desc">Placeholder shown when an article has no image</desc>
+  <defs>
+    <!-- Background gradient -->
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#020617"/>
+    </linearGradient>
+
+    <!-- Subtle diagonal pattern overlay -->
+    <pattern id="diags" width="24" height="24" patternUnits="userSpaceOnUse" patternTransform="rotate(45 0 0)">
+      <rect width="24" height="24" fill="none"/>
+      <rect x="0" y="11" width="24" height="2" fill="#ffffff" opacity="0.05"/>
+    </pattern>
+
+    <!-- Soft shadow for the card -->
+    <filter id="shadow" x="-50%" y="-50%" width="200%" height="200%">
+      <feDropShadow dx="0" dy="20" stdDeviation="30" flood-color="#000000" flood-opacity="0.35"/>
+    </filter>
+
+    <!-- Gradient for icon stroke -->
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#60a5fa"/>
+      <stop offset="100%" stop-color="#a78bfa"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1280" height="720" fill="url(#bg)"/>
+  <rect width="1280" height="720" fill="url(#diags)"/>
+
+  <!-- Center card -->
+  <g filter="url(#shadow)">
+    <rect x="340" y="180" width="600" height="360" rx="24" fill="#0b1220" opacity="0.85" stroke="#1f2a44"/>
+  </g>
+
+  <!-- Camera icon inside card -->
+  <g transform="translate(640 330)">
+    <!-- Body -->
+    <rect x="-120" y="-60" width="240" height="120" rx="16" fill="none" stroke="url(#accent)" stroke-width="4" opacity="0.9"/>
+    <!-- Top bump -->
+    <rect x="-40" y="-86" width="80" height="34" rx="10" fill="none" stroke="url(#accent)" stroke-width="4" opacity="0.9"/>
+    <!-- Lens -->
+    <circle cx="0" cy="0" r="34" fill="none" stroke="#ffffff" stroke-opacity="0.9" stroke-width="4"/>
+    <circle cx="0" cy="0" r="14" fill="#ffffff" opacity="0.12"/>
+    <!-- Flash dot -->
+    <circle cx="80" cy="-24" r="6" fill="#ffffff" opacity="0.4"/>
+  </g>
+
+  <!-- Text label -->
+  <text x="640" y="420" text-anchor="middle" font-family="system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, Helvetica, Arial, sans-serif" font-size="28" fill="#e5e7eb" fill-opacity="0.9" letter-spacing="0.3">
+    No image available
+  </text>
+  <text x="640" y="454" text-anchor="middle" font-family="system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, Helvetica, Arial, sans-serif" font-size="16" fill="#cbd5e1" fill-opacity="0.55" letter-spacing="0.2">
+    The article did not provide a picture
+  </text>
+</svg>

@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div id="app-settings" data-face-enabled="{{ 1 if face_detection_enabled else 0 }}" style="display:none"></div>
+
+{% if face_detection_enabled %}
+<div id="loadingOverlay" class="loading-overlay" style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,0.3);backdrop-filter:blur(2px);z-index:1000;">
+    <div style="text-align:center">
+        <div style="font-size:1.2rem;margin-bottom:0.5rem;opacity:0.9;">Preparing face detection…</div>
+        <div style="opacity:0.7;">Loading local model files</div>
+    </div>
+</div>
+{% endif %}
+
+<div id="slideshowContainer" class="tiktok-container" {% if face_detection_enabled %}style="display:none;"{% endif %}>
+    <div class="top-nav">
+        <div><strong>📰 RSS Slideshow - By <a href="https://github.com/Darahz">Darahz</a></strong></div>
+        <div>
+            <a href="/manage">Manage</a>
+        </div>
+    </div>
+
+        {% for article in feed_data.articles %}
+    <div class="article-slide">
+        <div class="article-bg">
+                {% set img_url = article.image_proxied if article.image_proxied else '/static/img/no-image.svg' %}
+                {% if loop.first %}
+                <img class="lazy-img" src="{{ img_url }}" data-src="{{ img_url }}" alt="{{ article.title }}" loading="eager" decoding="async">
+                {% else %}
+                <img class="lazy-img" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" data-src="{{ img_url }}" alt="{{ article.title }}" loading="lazy" decoding="async">
+                {% endif %}
+            {% if face_detection_enabled %}<canvas class="face-canvas" style="position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:2"></canvas>{% endif %}
+        </div>
+        <div class="article-gradient"></div>
+        <div class="article-content">
+            <div class="article-title"><a href="{{ article.link }}" target="_blank" rel="noopener">{{ article.title }}</a></div>
+            <div class="article-meta">
+                {% if face_detection_enabled %}<span class="face-status article-source"></span>{% endif %}
+                <span class="article-source">{{ article.feed_name }}</span>
+                <span class="article-source">{{ article.pub_date_formatted }}</span>
+            {% if article.image %}<a class="article-source" href="{{ article.image }}" target="_blank" rel="noopener">Open Image</a>{% endif %}
+            </div>
+            <div class="article-description">{{ article.description }}</div>
+            <a class="read-more" href="{{ article.link }}" target="_blank" rel="noopener">Read more</a>
+        </div>
+    </div>
+    {% endfor %}
+
+    <div class="nav-controls" {% if face_detection_enabled %}style="display:none;"{% endif %}>
+        <button class="nav-btn" id="pauseBtn">⏸</button>
+        <button class="nav-btn" id="shuffleBtn" onclick="void(0)">⤮</button>
+        <button class="nav-btn" onclick="void(0)" id="prevBtn">↑</button>
+        <button class="nav-btn" onclick="void(0)" id="nextBtn">↓</button>
+        {% if face_detection_enabled %}
+        <button class="nav-btn" id="toggleDebugBtn" title="Toggle boxes">▢</button>
+        {% endif %}
+    </div>
+
+    <div class="progress-bar" {% if face_detection_enabled %}style="display:none;"{% endif %}>
+        <div class="progress-fill" id="progressFill"></div>
+    </div>
+</div>
+
+<div class="counter" id="counter" {% if face_detection_enabled %}style="display:none;"{% endif %}>1 / {{ feed_data.total_articles }}</div>
+
+<script src="/static/js/main.js" defer></script>
+{% endblock %}
