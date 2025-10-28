@@ -724,8 +724,10 @@ setTimeout(() => {
             const overlay = document.getElementById('loadingOverlay');
             if (overlay) {
                 overlay.innerHTML = '<div><div style="text-align:center;margin-bottom:0.75rem;opacity:0.85;">Face detection files missing locally.</div><div style="text-align:center;opacity:0.7;">Place face-api.min.js and weights under /static/vendor/face-api/</div></div>';
+                // Fail open: continue without face-api; reveal the UI
+                setTimeout(() => { try { overlay.remove(); } catch {} }, 800);
             }
-            return;
+            // Do not return; continue to reveal the UI
         }
 
         const elapsed = performance.now() - overlayStart;
