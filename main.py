@@ -90,6 +90,39 @@ def init_db():
     conn.commit()
     conn.close()
 
+# Ensure database schema exists at import time (idempotent with IF NOT EXISTS)
+try:
+    init_db()
+except Exception:
+    # Avoid blocking app startup if filesystem is read-only, etc.
+    pass
+
+
+def _schema_missing() -> bool:
+    """Quickly check if core tables exist; returns True if any are missing."""
+    required = {"feeds", "blacklist", "category_blacklist", "settings"}
+    try:
+        conn = sqlite3.connect('rss.db')
+        c = conn.cursor()
+        c.execute("SELECT name FROM sqlite_master WHERE type='table'")
+        existing = {row[0] for row in c.fetchall()}
+        conn.close()
+        return not required.issubset(existing)
+    except Exception:
+        return True
+
+
+@app.before_request
+def ensure_db_schema_on_request():
+    """Recreate schema if DB file was removed or tables dropped while running."""
+    try:
+        if _schema_missing():
+            init_db()
+    except Exception:
+        # If this fails, routes below may still handle errors gracefully.
+        # We intentionally do not abort the request to avoid 500s during transient FS issues.
+        pass
+
 
 def get_nested_value(entry, path):
     """Get a value from a nested dictionary/object using dot notation"""
